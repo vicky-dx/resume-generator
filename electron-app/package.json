@@ -1,7 +1,7 @@
 {
   "name": "resume-generator",
   "private": true,
-  "version": "1.4.1",
+  "version": "1.4.2",
   "type": "module",
   "description": "Resume Generator App",
   "author": "Nikesh Chavhan",
