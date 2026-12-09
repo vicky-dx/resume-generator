@@ -58,10 +58,10 @@
   },
   "build": {
     "appId": "com.resume.generator",
-    "productName": "ResumeGenerator",
+    "productName": "Resume Generator",
     "publish": {
       "provider": "github",
-      "owner": "vicky-dx",
+      "owner": "Nikesh Chavhan",
       "repo": "resume-generator"
     },
     "asar": true,
