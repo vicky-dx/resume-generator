@@ -1,10 +1,19 @@
 import { Code2, FolderOpen, ListTree, Loader2, Play, Save, Settings2, Terminal } from "lucide-react";
+import { ProfileSwitcher } from "./ProfileSwitcher";
+import { type ResumeProfile } from "../services/ProfileStore";
 
 interface ToolbarProps {
     viewMode: "form" | "json";
     setViewMode: (mode: "form" | "json") => void;
     isCompiling: boolean;
     hasLatexIssues: boolean;
+    profiles: ResumeProfile[];
+    activeProfile: ResumeProfile;
+    onSelectProfile: (id: string) => void;
+    onDuplicateProfile: () => void;
+    onCreateBlankProfile: () => void;
+    onRenameProfile: (id: string, name: string) => void;
+    onDeleteProfile: (id: string) => void;
     onOpen: () => void;
     onSave: () => void;
     onCompile: () => void;
@@ -17,6 +26,13 @@ export default function Toolbar({
     setViewMode,
     isCompiling,
     hasLatexIssues,
+    profiles,
+    activeProfile,
+    onSelectProfile,
+    onDuplicateProfile,
+    onCreateBlankProfile,
+    onRenameProfile,
+    onDeleteProfile,
     onOpen,
     onSave,
     onCompile,
@@ -24,8 +40,18 @@ export default function Toolbar({
     onOpenSetup
 }: ToolbarProps) {
     return (
-        <div className="h-10 bg-white border-b border-[#e9eaef] flex items-center justify-between px-4 select-none shrink-0 z-10">
+        <div className="h-10 bg-white border-b border-[#e9eaef] flex items-center justify-between px-4 select-none shrink-0 z-30 relative">
             <div className="flex items-center gap-1.5">
+                <ProfileSwitcher
+                    profiles={profiles}
+                    activeProfile={activeProfile}
+                    onSelect={onSelectProfile}
+                    onDuplicate={onDuplicateProfile}
+                    onCreateBlank={onCreateBlankProfile}
+                    onRename={onRenameProfile}
+                    onDelete={onDeleteProfile}
+                />
+                <div className="w-px h-4 bg-[#e9eaef] mx-1"></div>
                 <button
                     onClick={() => setViewMode("form")}
                     className={`flex items-center gap-1.5 px-[12px] py-[7px] text-[11px] font-semibold rounded-[8px] transition-colors cursor-pointer ${

@@ -1,6 +1,9 @@
 export interface StyleConfig {
     font: string;
     font_size: number;
+    name_size: number;
+    heading_size: number;
+    subheading_size: number;
     margin_tb: number;
     margin_lr: number;
     item_spacing: number;
@@ -17,6 +20,9 @@ export interface StyleConfig {
 export const defaultStyleConfig: StyleConfig = {
     font: "Calibri",
     font_size: 11,
+    name_size: 24,
+    heading_size: 13,
+    subheading_size: 11.5,
     margin_tb: 0.5,
     margin_lr: 0.5,
     item_spacing: 0.5,
@@ -28,6 +34,28 @@ export const defaultStyleConfig: StyleConfig = {
     section_color: [96, 36, 191],
     extra_protected_terms: [],
     use_icons: true,
+};
+
+export const TEMPLATE_PRESETS: Record<string, StyleConfig> = {
+    "classic.tex": { ...defaultStyleConfig },
+    "pragmatic.tex": {
+        font: "Arial",
+        font_size: 11,
+        name_size: 24,
+        heading_size: 13,
+        subheading_size: 11.5,
+        margin_tb: 0.3,
+        margin_lr: 0.3,
+        item_spacing: 1.5,
+        section_spacing: 1,
+        heading_content_gap: 6,
+        entry_spacing: 6,
+        bullet_indent: 0.8,
+        bullet: "$\\bullet$",
+        section_color: [32, 68, 219],
+        extra_protected_terms: [],
+        use_icons: true,
+    },
 };
 
 function finiteOr(val: unknown, fallback: number, min?: number): number {
@@ -59,6 +87,9 @@ export function normalizeStyleConfig(input?: Partial<Record<keyof StyleConfig, u
     return {
         font: typeof raw.font === "string" && raw.font.trim() ? raw.font.trim() : defaultStyleConfig.font,
         font_size: finiteOr(raw.font_size, defaultStyleConfig.font_size, 1),
+        name_size: finiteOr(raw.name_size, defaultStyleConfig.name_size, 6),
+        heading_size: finiteOr(raw.heading_size, defaultStyleConfig.heading_size, 6),
+        subheading_size: finiteOr(raw.subheading_size, defaultStyleConfig.subheading_size, 6),
         margin_tb: finiteOr(raw.margin_tb, defaultStyleConfig.margin_tb, 0),
         margin_lr: finiteOr(raw.margin_lr, defaultStyleConfig.margin_lr, 0),
         item_spacing: finiteOr(raw.item_spacing, defaultStyleConfig.item_spacing, 0),

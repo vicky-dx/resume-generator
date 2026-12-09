@@ -41,7 +41,8 @@
 \raggedbottom
 
 % Pragmatic style: coloured bold heading + inline horizontal rule on the same line
-\setkomafont{section}{\large\bfseries\color{sectionblue}}
+\newcommand{\entrytitle}[1]{{\fontsize{<< subheading_size >>pt}{<< (subheading_size * 1.2) | round(1) >>pt}\selectfont\textbf{#1}}}
+\setkomafont{section}{\fontsize{<< heading_size >>pt}{<< (heading_size * 1.2) | round(1) >>pt}\selectfont\bfseries\color{sectionblue}}
 \renewcommand*{\sectionformat}{}
 \RedeclareSectionCommand[beforeskip=<< section_spacing + 6 >>pt, afterskip=<< heading_content_gap + 2 >>pt, afterindent=false]{section}
 \makeatletter
@@ -57,11 +58,11 @@
 
 <% if personal_info %>
 % Left-aligned Pragmatic Header
-{\huge \textbf{<< personal_info.name >>}\par}
-<% if personal_info.tagline %>\vspace{2pt}{\small\color{mutedtext} << personal_info.tagline >>\par}<% endif %>
+{\fontsize{<< name_size >>pt}{<< (name_size * 1.15) | round(1) >>pt}\selectfont\textbf{<< personal_info.name >>}\par}
+<% if personal_info.tagline %>\vspace{2pt}{\small << personal_info.tagline >>\par}<% endif %>
 <% if personal_info.location or personal_info.phone or personal_info.email or personal_info.github or personal_info.linkedin %>
 \vspace{4pt}
-{\raggedright\small\linespread{1.22}\selectfont\color{mutedtext}%
+{\raggedright\small\linespread{1.22}\selectfont%
 <% if personal_info.location %>\mbox{<% if use_icons %>\textcolor{iconlocation}{\faIcon{map-marker-alt}}\ <% endif %><< personal_info.location >>}<% endif %><% if personal_info.phone %><% if personal_info.location %> \textbar\ <% endif %>\mbox{<% if use_icons %>\textcolor{iconphone}{\faIcon{phone}}\ <% endif %><< personal_info.phone >>}<% endif %><% if personal_info.email %><% if personal_info.location or personal_info.phone %> \textbar\ <% endif %>\mbox{<% if use_icons %>\textcolor{iconmail}{\faIcon{envelope}}\ <% endif %><< personal_info.email >>}<% endif %><% if personal_info.github %><% if personal_info.location or personal_info.phone or personal_info.email %> \textbar\ <% endif %>\mbox{\href{<< personal_info.github >>}{<% if use_icons %>\textcolor{githubdark}{\faIcon{github}}\ <% endif %>github.com/<< personal_info.github.rstrip('/').split('/')[-1] | escape_latex >>}}<% endif %><% if personal_info.linkedin %><% if personal_info.location or personal_info.phone or personal_info.email or personal_info.github %> \textbar\ <% endif %>\mbox{\href{<< personal_info.linkedin >>}{<% if use_icons %>\textcolor{linkedinblue}{\faIcon{linkedin}}\ <% endif %>linkedin.com/in/<< personal_info.linkedin.rstrip('/').split('/')[-1] | escape_latex >>}}<% endif %>%
 \par}
 <% endif %>
@@ -83,11 +84,11 @@
 <% if not loop.first %>
 \vspace{<< entry_spacing >>pt}
 <% endif %>
-\begin{tabularx}{\textwidth}{@{} p{0.30\textwidth} X r @{}}
-\textbf{<< exp.position >>} & \textbf{<< exp.company >>}<% if exp.location %> (<< exp.location >>)<% endif %><% if exp.work_type %> {\small\color{mutedtext}· << exp.work_type >>}<% endif %> & {\small\color{mutedtext} << exp.duration >>} \\
+\begin{tabularx}{\textwidth}{@{} p{0.31\textwidth} X r @{}}
+\entrytitle{<< exp.position >>} & \textbf{<< exp.company >><% if exp.location %> (<< exp.location >>)<% endif %>}<% if exp.work_type %> · << exp.work_type >><% endif %> & << exp.duration >> \\
 \end{tabularx}
 <% if exp.achievements and (exp.achievements | length) > 0 %>
-\begin{itemize}[leftmargin=<< bullet_indent + 0.8 >>em, label=\textcolor{black}{<< bullet >>}, itemsep=<< item_spacing >>pt, parsep=0pt, topsep=3pt, partopsep=0pt]
+\begin{itemize}[leftmargin=<< bullet_indent + 0.8 >>em, label=\textcolor{sectionblue}{<< bullet >>}, itemsep=<< item_spacing >>pt, parsep=0pt, topsep=3pt, partopsep=0pt]
 \raggedright
 <% for ach in exp.achievements %>
     \item << ach >>
@@ -99,15 +100,16 @@
 
 <% if section == "education" and education and (education | length) > 0 %>
 \section*{<< (section_titles and section_titles.education) or "Education" >>}
-\begin{tabularx}{\textwidth}{@{} p{0.30\textwidth} X r @{}}
 <% for edu in education %>
-\textbf{<< edu.degree >>} & << edu.institution >><% if edu.location %> (<< edu.location >>)<% endif %><% if edu.gpa %> {\small\color{mutedtext}· << edu.gpa >>}<% endif %> & {\small\color{mutedtext} << edu.duration >>}<% if not loop.last %> \\[<< item_spacing >>pt]<% endif %>
-<% endfor %>
+<% if not loop.first %>
+\vspace{<< item_spacing + 2 >>pt}
+<% endif %>
+\begin{tabularx}{\textwidth}{@{} p{0.31\textwidth} X r @{}}
+\entrytitle{<< edu.degree >>} & << edu.institution >><% if edu.location %> (<< edu.location >>)<% endif %><% if edu.gpa %> · << edu.gpa >><% endif %> & << edu.duration >> \\
 \end{tabularx}
-<% for edu in education %>
 <% set _cw = edu.get("Relevant coursework") or edu.get("coursework") %>
-<% if _cw %>
-\par\vspace{2pt}\noindent{\small\color{mutedtext}\textit{\textbf{Relevant coursework:}} << _cw | join(", ") >>\par}
+<% if _cw and (_cw | length) > 0 %>
+\par\vspace{2pt}\noindent{\small\textit{\textbf{Relevant coursework:}} << _cw | join(", ") >>\par}
 <% endif %>
 <% endfor %>
 <% endif %>
@@ -116,7 +118,7 @@
 \section*{<< (section_titles and section_titles.skills) or "Skills" >>}
 \begin{tabularx}{\textwidth}{@{} p{0.24\textwidth} >{\raggedright\arraybackslash}X @{}}
 <% for skill in skills %>
-\textbf{<< skill.category >>} & << skill['items'] | join(", ") >><% if not loop.last %> \\[<< item_spacing >>pt]<% endif %>
+\entrytitle{<< skill.category >>} & << skill['items'] | join(", ") >><% if not loop.last %> \\[<< item_spacing >>pt]<% endif %>
 <% endfor %>
 \end{tabularx}
 <% endif %>
@@ -128,10 +130,10 @@
 \vspace{<< entry_spacing >>pt}
 <% endif %>
 \begin{tabularx}{\textwidth}{@{} X r @{}}
-\textbf{<< proj.name >>}<% if proj.technologies %> {\small\color{mutedtext}· << proj.technologies >>}<% endif %> & {\small\color{mutedtext} << proj.year >>} \\
+\entrytitle{<< proj.name >>}<% if proj.technologies %> · << proj.technologies >><% endif %> & << proj.year >> \\
 \end{tabularx}
 <% if proj.description and (proj.description | length) > 0 %>
-\begin{itemize}[leftmargin=<< bullet_indent + 0.8 >>em, label=\textcolor{black}{<< bullet >>}, itemsep=<< item_spacing >>pt, parsep=0pt, topsep=3pt, partopsep=0pt]
+\begin{itemize}[leftmargin=<< bullet_indent + 0.8 >>em, label=\textcolor{sectionblue}{<< bullet >>}, itemsep=<< item_spacing >>pt, parsep=0pt, topsep=3pt, partopsep=0pt]
 \raggedright
 <% for desc in proj.description %>
     \item << desc >>
@@ -145,20 +147,20 @@
 \section*{<< (section_titles and section_titles.languages) or "Languages \\& Proficiency" >>}
 \begin{tabularx}{\textwidth}{@{} p{0.24\textwidth} >{\raggedright\arraybackslash}X @{}}
 <% for lang in languages %>
-\textbf{<< lang.name >>} & << lang.level >><% if not loop.last %> \\[<< item_spacing >>pt]<% endif %>
+\entrytitle{<< lang.name >>} & << lang.level >><% if not loop.last %> \\[<< item_spacing >>pt]<% endif %>
 <% endfor %>
 \end{tabularx}
 <% endif %>
 
 <% if section == "awards" and awards and (awards | length) > 0 %>
 \section*{<< (section_titles and section_titles.awards) or "Awards \\& Certificates" >>}
-\begin{itemize}[leftmargin=<< bullet_indent + 0.8 >>em, label=\textcolor{black}{<< bullet >>}, itemsep=<< item_spacing >>pt, parsep=0pt, topsep=3pt, partopsep=0pt]
+\begin{itemize}[leftmargin=<< bullet_indent + 0.8 >>em, label=\textcolor{sectionblue}{<< bullet >>}, itemsep=<< item_spacing >>pt, parsep=0pt, topsep=3pt, partopsep=0pt]
 \raggedright
 <% for award in awards %>
 <% if award.description %>
-    \item \textbf{<< award.title >>}<% if award.issuer %> (\textit{<< award.issuer >>})<% endif %>: << award.description >>
+    \item \entrytitle{<< award.title >>}<% if award.issuer %> (\textit{<< award.issuer >>})<% endif %>: << award.description >>
 <% else %>
-    \item \textbf{<< award.title >>}<% if award.issuer %> (\textit{<< award.issuer >>})<% endif %>
+    \item \entrytitle{<< award.title >>}<% if award.issuer %> (\textit{<< award.issuer >>})<% endif %>
 <% endif %>
 <% endfor %>
 \end{itemize}

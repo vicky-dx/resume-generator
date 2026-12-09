@@ -51,6 +51,9 @@ export default function SettingsPanel({
                     setTemplateName={setTemplateName}
                     font={styleConfig.font}
                     fontSize={styleConfig.font_size}
+                    nameSize={styleConfig.name_size ?? 24}
+                    headingSize={styleConfig.heading_size ?? 13}
+                    subheadingSize={styleConfig.subheading_size ?? 11.5}
                     sectionColor={styleConfig.section_color}
                     onStyleChange={onStyleChange}
                 />

@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { defaultStyleConfig, normalizeStyleConfig, type StyleConfig } from "../constants/defaultStyle";
+import { defaultStyleConfig, normalizeStyleConfig, TEMPLATE_PRESETS, type StyleConfig } from "../constants/defaultStyle";
 import { ElectronService } from "../services/ElectronService";
 
 export type UIStyleConfig = Omit<StyleConfig, "extra_protected_terms"> & {
@@ -82,10 +82,21 @@ export function useStyle() {
         }));
     };
 
+    const selectTemplate = (nextTemplate: string) => {
+        setTemplateName(nextTemplate);
+        const preset = TEMPLATE_PRESETS[nextTemplate];
+        if (preset) {
+            setStyleConfig((prev) => ({
+                ...preset,
+                extra_protected_terms: prev.extra_protected_terms,
+            }));
+        }
+    };
+
     return {
         templates,
         templateName,
-        setTemplateName,
+        setTemplateName: selectTemplate,
         styleConfig,
         setStyleConfig,
         handleStyleChange,

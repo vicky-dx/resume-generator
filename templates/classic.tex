@@ -40,7 +40,8 @@
 \raggedbottom
 
 % KOMA-native section formatting (coloured heading + horizontal rule)
-\setkomafont{section}{\large\bfseries\color{sectionblue}}
+\newcommand{\entrytitle}[1]{{\fontsize{<< subheading_size >>pt}{<< (subheading_size * 1.2) | round(1) >>pt}\selectfont\textbf{#1}}}
+\setkomafont{section}{\fontsize{<< heading_size >>pt}{<< (heading_size * 1.2) | round(1) >>pt}\selectfont\bfseries\color{sectionblue}}
 \renewcommand*{\sectionformat}{}
 \RedeclareSectionCommand[beforeskip=<< section_spacing >>pt, afterskip=<< heading_content_gap >>pt, afterindent=false]{section}
 \makeatletter
@@ -56,7 +57,7 @@
 
 <% if personal_info %>
 % Header
-{\centering{\huge \textbf{<< personal_info.name >>}}\par}
+{\centering{\fontsize{<< name_size >>pt}{<< (name_size * 1.15) | round(1) >>pt}\selectfont\textbf{<< personal_info.name >>}}\par}
 <% if personal_info.tagline %>{\centering\textit{<< personal_info.tagline >>}\par}<% endif %>
 \vspace{4pt}
 \begin{tabular*}{\textwidth}{@{} l @{\extracolsep{\fill}} r @{}}
@@ -88,7 +89,7 @@
 \section*{<< (section_titles and section_titles.skills) or "Skills" >>}
 \begin{tabularx}{\textwidth}{@{}l@{\hspace{0.6em}}>{\raggedright\arraybackslash}X@{}}
 <% for skill in skills %>
-    \textcolor{sectionblue}{<< bullet >>} \textbf{<< skill.category >>:} & << skill['items'] | join(", ") >><% if not loop.last %> \\[<< item_spacing >>pt]<% endif %>
+    \textcolor{sectionblue}{<< bullet >>} \entrytitle{<< skill.category >>:} & << skill['items'] | join(", ") >><% if not loop.last %> \\[<< item_spacing >>pt]<% endif %>
 <% endfor %>
 \end{tabularx}
 <% endif %>
@@ -100,7 +101,7 @@
 \vspace{<< entry_spacing >>pt}
 <% endif %>
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} l c r}
-\textbf{<< exp.position >>} & \textbf{<< exp.company >>} & \textbf{<< exp.duration >>} \\
+\entrytitle{<< exp.position >>} & \entrytitle{<< exp.company >>} & \textbf{<< exp.duration >>} \\
 \textit{<< exp.work_type >>} & \textit{<< exp.location >>} & \\
 \end{tabular*}
 
@@ -121,7 +122,7 @@
 \begin{itemize}[leftmargin=<< bullet_indent + 1.2 >>em, label=\textcolor{sectionblue}{<< bullet >>}, itemsep=<< item_spacing >>pt, parsep=0pt, topsep=4pt, partopsep=0pt]
 \raggedright
 <% for proj in projects %>
-    \item \textbf{<< proj.name >><% if proj.year %> (<< proj.year >>)<% endif %>:} << proj.description | join(" ") >>\\
+    \item \entrytitle{<< proj.name >><% if proj.year %> (<< proj.year >>)<% endif %>:} << proj.description | join(" ") >>\\
     {\small \textit{\textbf{Tech:}} << proj.technologies >>}
 <% endfor %>
 \end{itemize}
@@ -132,11 +133,11 @@
 \begin{itemize}[leftmargin=<< bullet_indent + 1.2 >>em, label=\textcolor{sectionblue}{<< bullet >>}, itemsep=<< item_spacing >>pt, parsep=0pt, topsep=4pt, partopsep=0pt]
 <% for edu in education %>
     \item \begin{tabular*}{\linewidth}[t]{@{} l @{\extracolsep{\fill}} r @{}}
-    \textbf{<< edu.degree >>} & \textbf{<< edu.duration >>} \\
+    \entrytitle{<< edu.degree >>} & \textbf{<< edu.duration >>} \\
     << edu.institution >><% if edu.location %>, \textit{<< edu.location >>}<% endif %> & << edu.gpa | default("") >> \\
     \end{tabular*}
     <% set _cw = edu.get("Relevant coursework") or edu.get("coursework") %>
-    <% if _cw %>
+    <% if _cw and (_cw | length) > 0 %>
     \par\vspace{2pt}\noindent{\small \textit{\textbf{Relevant coursework:}} {\raggedright << _cw | join(", ") >>\par}}
     <% endif %>
 <% endfor %>
@@ -148,7 +149,7 @@
 \begin{itemize}[leftmargin=<< bullet_indent + 1.2 >>em, label=\textcolor{sectionblue}{<< bullet >>}, itemsep=<< item_spacing >>pt, parsep=0pt, topsep=4pt, partopsep=0pt]
 \raggedright
 <% for lang in languages %>
-    \item \textbf{<< lang.name >>:} << lang.level >>
+    \item \entrytitle{<< lang.name >>:} << lang.level >>
 <% endfor %>
 \end{itemize}
 <% endif %>
@@ -159,9 +160,9 @@
 \raggedright
 <% for award in awards %>
 <% if award.description %>
-    \item \textbf{<< award.title >>}<% if award.issuer %> (\textit{<< award.issuer >>})<% endif %>: << award.description >>
+    \item \entrytitle{<< award.title >>}<% if award.issuer %> (\textit{<< award.issuer >>})<% endif %>: << award.description >>
 <% else %>
-    \item \textbf{<< award.title >>}<% if award.issuer %> (\textit{<< award.issuer >>})<% endif %>
+    \item \entrytitle{<< award.title >>}<% if award.issuer %> (\textit{<< award.issuer >>})<% endif %>
 <% endif %>
 <% endfor %>
 \end{itemize}

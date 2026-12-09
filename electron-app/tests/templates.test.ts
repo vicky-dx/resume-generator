@@ -53,4 +53,33 @@ test("pragmatic.tex renders inline rule section headings, left-aligned header, a
     assert.match(tex, /\\section\*\{Technologies and Languages\}/);
     assert.equal(tex.includes("\\section*{Projects}"), false);
     assert.equal(tex.includes("\\section*{Awards \\& Certificates}"), false);
+    assert.equal(tex.includes("Relevant coursework:"), false);
+});
+
+test("education Relevant coursework is optional and rendered per degree in both templates", () => {
+    const input = {
+        personal_info: { name: "Jane Doe", location: "SF", email: "jane@example.com" },
+        education: [
+            {
+                degree: "M.Sc. CS",
+                institution: "TU Munich",
+                duration: "2013-2014",
+                "Relevant coursework": ["Distributed Systems", "ML"],
+            },
+            {
+                degree: "B.Sc. CS",
+                institution: "BME",
+                duration: "2010-2013",
+            },
+        ],
+    };
+
+    const validated = ResumeDataSchema.parse(normalizeResume(input));
+
+    for (const tpl of ["classic.tex", "pragmatic.tex"]) {
+        const tex = buildLatex(validated, templatesDir, tpl, defaultStyleConfig);
+        const matches = tex.match(/Relevant coursework:/g) || [];
+        assert.equal(matches.length, 1, `Expected 1 Relevant coursework block in ${tpl}, got ${matches.length}`);
+        assert.match(tex, /Distributed Systems, ML/);
+    }
 });

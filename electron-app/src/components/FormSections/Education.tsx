@@ -25,6 +25,15 @@ export function Education({ data, updateField, moveItem, deleteItem, addItem, er
                         <Field label="Institution" value={edu.institution || ""} onChange={(v) => updateField(["education", i, "institution"], v)} error={errors?.[`education.${i}.institution`]} />
                         <Field label="Duration" value={edu.duration || ""} onChange={(v) => updateField(["education", i, "duration"], v)} error={errors?.[`education.${i}.duration`]} />
                         <Field label="Score / GPA" value={edu.gpa || edu.score || ""} onChange={(v) => updateField(["education", i, "gpa"], v)} error={errors?.[`education.${i}.gpa`]} />
+                        <div className="col-span-2">
+                            <Field
+                                label="Relevant Coursework (Optional, comma-separated)"
+                                value={Array.isArray(edu["Relevant coursework"] ?? edu.coursework) ? (edu["Relevant coursework"] ?? edu.coursework).join(", ") : (edu["Relevant coursework"] ?? edu.coursework ?? "")}
+                                onChange={(v) => updateField(["education", i, "Relevant coursework"], v)}
+                                error={errors?.[`education.${i}.Relevant coursework`]}
+                                placeholder="e.g. Algorithms, Distributed Systems, Databases"
+                            />
+                        </div>
                     </div>
                 </div>
             ))}

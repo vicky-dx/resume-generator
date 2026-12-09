@@ -12,7 +12,8 @@ import {
     ReleaseNotesModal
 } from "./components";
 
-import { useDocument, useCompiler, useLatex, useStyle, useUpdater } from "./hooks";
+import { useCompiler, useLatex, useProfiles, useUpdater } from "./hooks";
+import { ElectronService } from "./services/ElectronService";
 import { ElectronUpdateProvider } from "./providers/ElectronUpdateProvider";
 import { MockUpdateProvider } from "./providers/MockUpdateProvider";
 
@@ -21,14 +22,36 @@ const updateProvider = process.env.NODE_ENV === "development"
     : new ElectronUpdateProvider();
 
 export default function App() {
-    const style = useStyle();
-    const document = useDocument();
+    const profiles = useProfiles();
     const compiler = useCompiler();
     const latex = useLatex();
     const updater = useUpdater(updateProvider);
     const [viewMode, setViewMode] = useState<"form" | "json">("form");
     const [showSettings, setShowSettings] = useState(false);
     const [releaseNotesInfo, setReleaseNotesInfo] = useState<{ version: string; notes: string } | null>(null);
+
+    const activeJson = profiles.activeProfile.jsonText;
+    const activeTemplate = profiles.activeProfile.templateName;
+    const activeStyle = profiles.activeProfile.styleConfig;
+
+    const handleOpenJson = async () => {
+        try {
+            const result = await ElectronService.openJson();
+            if (result.success && result.data) {
+                profiles.setJsonText(result.data);
+            }
+        } catch (e) {
+            console.error("Failed to open JSON document:", e);
+        }
+    };
+
+    const handleSaveJson = async () => {
+        try {
+            await ElectronService.saveJson(activeJson);
+        } catch (e) {
+            console.error("Failed to save JSON document:", e);
+        }
+    };
 
     useEffect(() => {
         if (process.env.NODE_ENV !== "development") {
@@ -70,7 +93,7 @@ export default function App() {
     }, []);
 
     const handleCompile = async () => {
-        const result = await compiler.compile(document.jsonText, style.templateName, style.styleConfig);
+        const result = await compiler.compile(activeJson, activeTemplate, activeStyle);
         if (result && !result.success && result.error) {
             if (result.error.includes("latexmk not found") || result.error.includes("latexmk executable not found")) {
                 latex.setIsSetupWizardOpen(true);
@@ -86,8 +109,15 @@ export default function App() {
                     setViewMode={setViewMode}
                     isCompiling={compiler.isCompiling}
                     hasLatexIssues={latex.hasIssues}
-                    onOpen={document.loadDocument}
-                    onSave={document.saveDocument}
+                    profiles={profiles.profiles}
+                    activeProfile={profiles.activeProfile}
+                    onSelectProfile={profiles.selectProfile}
+                    onDuplicateProfile={() => profiles.duplicateActive()}
+                    onCreateBlankProfile={() => profiles.createBlank()}
+                    onRenameProfile={profiles.rename}
+                    onDeleteProfile={profiles.remove}
+                    onOpen={handleOpenJson}
+                    onSave={handleSaveJson}
                     onCompile={handleCompile}
                     onToggleSettings={() => setShowSettings(!showSettings)}
                     onOpenSetup={() => latex.setIsSetupWizardOpen(true)}
@@ -107,19 +137,19 @@ export default function App() {
 
                 {showSettings && (
                     <SettingsPanel
-                        templates={style.templates}
-                        templateName={style.templateName}
-                        setTemplateName={style.setTemplateName}
-                        styleConfig={style.styleConfig}
-                        onStyleChange={style.handleStyleChange}
+                        templates={profiles.templates}
+                        templateName={activeTemplate}
+                        setTemplateName={profiles.selectTemplate}
+                        styleConfig={activeStyle}
+                        onStyleChange={profiles.handleStyleChange}
                         onClose={() => setShowSettings(false)}
                     />
                 )}
 
                 {viewMode === "json" ? (
-                    <JSONEditor value={document.jsonText} onChange={document.setJsonText} />
+                    <JSONEditor value={activeJson} onChange={profiles.setJsonText} />
                 ) : (
-                    <FormEditor jsonText={document.jsonText} onChange={document.setJsonText} />
+                    <FormEditor jsonText={activeJson} onChange={profiles.setJsonText} />
                 )}
 
                 {compiler.errorMsg && (

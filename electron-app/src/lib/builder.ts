@@ -95,6 +95,9 @@ export function buildNunjucksEnv(
     // (We also inject them into the context directly below for safety)
     env.addGlobal("font", style.font);
     env.addGlobal("font_size", style.font_size);
+    env.addGlobal("name_size", style.name_size);
+    env.addGlobal("heading_size", style.heading_size);
+    env.addGlobal("subheading_size", style.subheading_size);
     env.addGlobal("section_color", style.section_color);
     env.addGlobal("margin_tb", style.margin_tb);
     env.addGlobal("margin_lr", style.margin_lr);
