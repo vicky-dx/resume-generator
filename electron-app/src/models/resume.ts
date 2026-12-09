@@ -68,6 +68,7 @@ export const ExperienceSchema = z.object({
 export const EducationSchema = z.object({
     institution: z.string().min(1, "Institution is required").default(""),
     degree: z.string().min(1, "Degree / Course is required").default(""),
+    specialization: z.string().default(""),
     location: z.string().min(1, "Location is required").default(""),
     duration: z.string().min(1, "Duration is required").default(""),
     gpa: z.string().default(""),

@@ -84,11 +84,11 @@
 <% if not loop.first %>
 \vspace{<< entry_spacing >>pt}
 <% endif %>
-\begin{tabularx}{\textwidth}{@{} p{0.31\textwidth} X r @{}}
+\begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{0.31\textwidth} >{\raggedright\arraybackslash}X r @{}}
 \entrytitle{<< exp.position >>} & \textbf{<< exp.company >><% if exp.location %> (<< exp.location >>)<% endif %>}<% if exp.work_type %> · << exp.work_type >><% endif %> & << exp.duration >> \\
-\end{tabularx}
+\end{tabularx}\par\nopagebreak
 <% if exp.achievements and (exp.achievements | length) > 0 %>
-\begin{itemize}[leftmargin=<< bullet_indent + 0.8 >>em, label=\textcolor{sectionblue}{<< bullet >>}, itemsep=<< item_spacing >>pt, parsep=0pt, topsep=3pt, partopsep=0pt]
+\begin{itemize}[leftmargin=<< bullet_indent + 0.8 >>em, label=\textcolor{sectionblue}{<< bullet >>}, itemsep=<< item_spacing >>pt, parsep=0pt, topsep=3pt, partopsep=0pt, beginpenalty=10000]
 \raggedright
 <% for ach in exp.achievements %>
     \item << ach >>
@@ -104,19 +104,19 @@
 <% if not loop.first %>
 \vspace{<< item_spacing + 2 >>pt}
 <% endif %>
-\begin{tabularx}{\textwidth}{@{} p{0.31\textwidth} X r @{}}
-\entrytitle{<< edu.degree >>} & << edu.institution >><% if edu.location %> (<< edu.location >>)<% endif %><% if edu.gpa %> · << edu.gpa >><% endif %> & << edu.duration >> \\
+\begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{0.31\textwidth} >{\raggedright\arraybackslash}X r @{}}
+\entrytitle{<< edu.degree >>}<% if edu.specialization %>\newline\textcolor{mutedtext}{\small <% if edu.specialization[0] == '(' %><< edu.specialization >><% else %>(<< edu.specialization >>)<% endif %>}<% endif %> & << edu.institution >><% if edu.location %> (<< edu.location >>)<% endif %><% if edu.gpa %> · << edu.gpa >><% endif %> & << edu.duration >> \\
 \end{tabularx}
 <% set _cw = edu.get("Relevant coursework") or edu.get("coursework") %>
 <% if _cw and (_cw | length) > 0 %>
-\par\vspace{2pt}\noindent{\small\textit{\textbf{Relevant coursework:}} << _cw | join(", ") >>\par}
+\par\nopagebreak\vspace{2pt}\noindent{\small\textit{\textbf{Relevant coursework:}} << _cw | join(", ") >>\par}
 <% endif %>
 <% endfor %>
 <% endif %>
 
 <% if section == "skills" and skills and (skills | length) > 0 %>
 \section*{<< (section_titles and section_titles.skills) or "Skills" >>}
-\begin{tabularx}{\textwidth}{@{} p{0.24\textwidth} >{\raggedright\arraybackslash}X @{}}
+\begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{0.24\textwidth} >{\raggedright\arraybackslash}X @{}}
 <% for skill in skills %>
 \entrytitle{<< skill.category >>} & << skill['items'] | join(", ") >><% if not loop.last %> \\[<< item_spacing >>pt]<% endif %>
 <% endfor %>
@@ -129,11 +129,14 @@
 <% if not loop.first %>
 \vspace{<< entry_spacing >>pt}
 <% endif %>
-\begin{tabularx}{\textwidth}{@{} X r @{}}
-\entrytitle{<< proj.name >>}<% if proj.technologies %> · << proj.technologies >><% endif %> & << proj.year >> \\
-\end{tabularx}
+\begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}X r @{}}
+\entrytitle{<< proj.name >>} & << proj.year >> \\
+\end{tabularx}\par\nopagebreak
+<% if proj.technologies %>
+\noindent{\small\textcolor{mutedtext}{\textit{\textbf{Tech:}} << proj.technologies >>}\par\nopagebreak}
+<% endif %>
 <% if proj.description and (proj.description | length) > 0 %>
-\begin{itemize}[leftmargin=<< bullet_indent + 0.8 >>em, label=\textcolor{sectionblue}{<< bullet >>}, itemsep=<< item_spacing >>pt, parsep=0pt, topsep=3pt, partopsep=0pt]
+\begin{itemize}[leftmargin=<< bullet_indent + 0.8 >>em, label=\textcolor{sectionblue}{<< bullet >>}, itemsep=<< item_spacing >>pt, parsep=0pt, topsep=3pt, partopsep=0pt, beginpenalty=10000]
 \raggedright
 <% for desc in proj.description %>
     \item << desc >>
@@ -145,7 +148,7 @@
 
 <% if section == "languages" and languages and (languages | length) > 0 %>
 \section*{<< (section_titles and section_titles.languages) or "Languages \\& Proficiency" >>}
-\begin{tabularx}{\textwidth}{@{} p{0.24\textwidth} >{\raggedright\arraybackslash}X @{}}
+\begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{0.24\textwidth} >{\raggedright\arraybackslash}X @{}}
 <% for lang in languages %>
 \entrytitle{<< lang.name >>} & << lang.level >><% if not loop.last %> \\[<< item_spacing >>pt]<% endif %>
 <% endfor %>

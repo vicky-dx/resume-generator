@@ -23,6 +23,15 @@ export function Education({ data, updateField, moveItem, deleteItem, addItem, er
                     <div className="grid grid-cols-2 gap-4 pr-28">
                         <Field label="Degree / Course" value={edu.degree || ""} onChange={(v) => updateField(["education", i, "degree"], v)} error={errors?.[`education.${i}.degree`]} />
                         <Field label="Institution" value={edu.institution || ""} onChange={(v) => updateField(["education", i, "institution"], v)} error={errors?.[`education.${i}.institution`]} />
+                        <div className="col-span-2">
+                            <Field
+                                label="Specialization / Subjects (Optional)"
+                                value={edu.specialization || ""}
+                                onChange={(v) => updateField(["education", i, "specialization"], v)}
+                                error={errors?.[`education.${i}.specialization`]}
+                                placeholder="e.g. Computer Science, Maths, Statistics"
+                            />
+                        </div>
                         <Field label="Duration" value={edu.duration || ""} onChange={(v) => updateField(["education", i, "duration"], v)} error={errors?.[`education.${i}.duration`]} />
                         <Field label="Score / GPA" value={edu.gpa || edu.score || ""} onChange={(v) => updateField(["education", i, "gpa"], v)} error={errors?.[`education.${i}.gpa`]} />
                         <div className="col-span-2">

@@ -133,7 +133,7 @@
 \begin{itemize}[leftmargin=<< bullet_indent + 1.2 >>em, label=\textcolor{sectionblue}{<< bullet >>}, itemsep=<< item_spacing >>pt, parsep=0pt, topsep=4pt, partopsep=0pt]
 <% for edu in education %>
     \item \begin{tabular*}{\linewidth}[t]{@{} l @{\extracolsep{\fill}} r @{}}
-    \entrytitle{<< edu.degree >>} & \textbf{<< edu.duration >>} \\
+    \entrytitle{<< edu.degree >>}<% if edu.specialization %> <% if edu.specialization[0] == '(' %><< edu.specialization >><% else %>(<< edu.specialization >>)<% endif %><% endif %> & \textbf{<< edu.duration >>} \\
     << edu.institution >><% if edu.location %>, \textit{<< edu.location >>}<% endif %> & << edu.gpa | default("") >> \\
     \end{tabular*}
     <% set _cw = edu.get("Relevant coursework") or edu.get("coursework") %>
