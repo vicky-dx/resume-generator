@@ -29,5 +29,21 @@ export const ElectronService = {
     listTemplates: async (): Promise<string[]> => {
         const api = getElectronAPI();
         return await api.listTemplates();
-    }
+    },
+    loadProfiles: async () => {
+        const api = getElectronAPI();
+        return await api.loadProfiles();
+    },
+    saveProfile: async (profile: unknown) => {
+        const api = getElectronAPI();
+        return await api.saveProfile(profile);
+    },
+    setActiveProfile: async (activeId: string) => {
+        const api = getElectronAPI();
+        return await api.setActiveProfile(activeId);
+    },
+    deleteProfile: async (id: string) => {
+        const api = getElectronAPI();
+        return await api.deleteProfile(id);
+    },
 };

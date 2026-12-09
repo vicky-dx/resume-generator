@@ -1,6 +1,6 @@
-import { useState, useRef, useEffect } from "react";
-import { Check, ChevronDown, Copy, FilePlus, Layers, Pencil, Trash2 } from "lucide-react";
-import { type ResumeProfile } from "../services/ProfileStore";
+import { useState, useRef, useEffect, useMemo } from "react";
+import { Check, ChevronDown, Copy, FilePlus, Layers, Pencil, Search, Trash2 } from "lucide-react";
+import { sortProfilesByRecent, type ResumeProfile } from "../services/ProfileStore";
 
 interface ProfileSwitcherProps {
     profiles: ResumeProfile[];
@@ -22,9 +22,17 @@ export function ProfileSwitcher({
     onDelete,
 }: ProfileSwitcherProps) {
     const [open, setOpen] = useState(false);
+    const [searchQuery, setSearchQuery] = useState("");
     const [editingId, setEditingId] = useState<string | null>(null);
     const [draftName, setDraftName] = useState("");
     const containerRef = useRef<HTMLDivElement>(null);
+
+    const visibleProfiles = useMemo(() => {
+        const sorted = sortProfilesByRecent(profiles);
+        const q = searchQuery.trim().toLowerCase();
+        if (!q) return sorted;
+        return sorted.filter((p) => p.name.toLowerCase().includes(q));
+    }, [profiles, searchQuery]);
 
     useEffect(() => {
         if (!open) return;
@@ -64,12 +72,31 @@ export function ProfileSwitcher({
             </button>
 
             {open && (
-                <div className="absolute top-full left-0 mt-1.5 w-64 bg-white border border-[#e9eaef] rounded-[12px] shadow-[0_12px_32px_rgba(28,28,30,0.12)] z-50 p-1.5 select-none">
-                    <div className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-[#a5a8b5]">
-                        Resume Profiles
+                <div className="absolute top-full left-0 mt-1.5 w-72 bg-white border border-[#e9eaef] rounded-[12px] shadow-[0_12px_32px_rgba(28,28,30,0.12)] z-50 p-1.5 select-none">
+                    <div className="px-2 py-1 flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-[#a5a8b5]">
+                        <span>Resume Profiles</span>
+                        <span>{profiles.length}</span>
                     </div>
+                    {profiles.length > 4 && (
+                        <div className="px-1.5 pb-1.5">
+                            <div className="flex items-center gap-1.5 bg-[#f8f9fb] border border-[#e9eaef] focus-within:border-[#5b76fe] rounded-[8px] px-2 py-1">
+                                <Search className="w-3 h-3 text-[#a5a8b5] shrink-0" />
+                                <input
+                                    type="text"
+                                    value={searchQuery}
+                                    onChange={(e) => setSearchQuery(e.target.value)}
+                                    placeholder="Search profiles..."
+                                    className="w-full bg-transparent text-xs text-[#1c1c1e] placeholder:text-[#a5a8b5] outline-none"
+                                />
+                            </div>
+                        </div>
+                    )}
                     <div className="max-h-56 overflow-y-auto flex flex-col gap-0.5">
-                        {profiles.map((p) => {
+                        {visibleProfiles.length === 0 ? (
+                            <div className="px-2.5 py-3 text-center text-xs text-[#a5a8b5]">
+                                No matching profiles
+                            </div>
+                        ) : visibleProfiles.map((p) => {
                             const isActive = p.id === activeProfile.id;
                             const isEditing = editingId === p.id;
                             return (

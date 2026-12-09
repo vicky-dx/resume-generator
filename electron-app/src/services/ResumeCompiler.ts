@@ -12,6 +12,27 @@ import { normalizeResume } from "./ResumeNormalizer";
 import { commandExists, runLatexmk } from "../lib/latexRunner";
 import { parseLatexError } from "../lib/latexErrorParser";
 
+const TEMP_BUILD_PREFIX = "resume-build-";
+const STALE_TEMP_AGE_MS = 60 * 60 * 1000; // 1 hour
+
+function cleanupStaleTempBuilds(currentTempDir: string): void {
+    const tmpRoot = os.tmpdir();
+    const cutoff = Date.now() - STALE_TEMP_AGE_MS;
+    fs.readdir(tmpRoot, { withFileTypes: true }, (err, entries) => {
+        if (err || !entries) return;
+        for (const entry of entries) {
+            if (!entry.isDirectory() || !entry.name.startsWith(TEMP_BUILD_PREFIX)) continue;
+            const fullPath = path.join(tmpRoot, entry.name);
+            if (fullPath === currentTempDir) continue;
+            fs.stat(fullPath, (statErr, stats) => {
+                if (!statErr && stats.mtimeMs < cutoff) {
+                    fs.rm(fullPath, { recursive: true, force: true }, () => {});
+                }
+            });
+        }
+    });
+}
+
 export async function compileResume(
     resumeData: unknown,
     options: CompileOptions
@@ -142,6 +163,7 @@ export async function compileResume(
         } catch (e) {}
 
         success = true;
+        cleanupStaleTempBuilds(tempDir);
         return {
             success: true,
             pdfPath: pdfFilePath,

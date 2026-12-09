@@ -155,25 +155,35 @@ export function updateActiveProfile(
     };
 }
 
+export function normalizeProfileState(raw: unknown): ProfileStoreState | null {
+    if (!raw || typeof raw !== "object") return null;
+    const obj = raw as { activeId?: unknown; profiles?: unknown };
+    if (!Array.isArray(obj.profiles) || obj.profiles.length === 0) return null;
+
+    const profiles: ResumeProfile[] = obj.profiles.map((p: any) => ({
+        id: String(p.id || generateId()),
+        name: typeof p.name === "string" && p.name.trim() ? p.name.trim() : "Untitled Resume",
+        jsonText: typeof p.jsonText === "string" ? p.jsonText : defaultJSON,
+        templateName: typeof p.templateName === "string" ? p.templateName : "classic.tex",
+        styleConfig: normalizeUIStyle(p.styleConfig),
+        updatedAt: typeof p.updatedAt === "number" ? p.updatedAt : Date.now(),
+    }));
+    const activeId = profiles.some((p) => p.id === obj.activeId)
+        ? String(obj.activeId)
+        : profiles[0].id;
+    return { activeId, profiles };
+}
+
+export function sortProfilesByRecent(profiles: ResumeProfile[]): ResumeProfile[] {
+    return [...profiles].sort((a, b) => b.updatedAt - a.updatedAt);
+}
+
 export function loadProfileState(storage: Pick<Storage, "getItem">): ProfileStoreState {
     try {
         const raw = storage.getItem(STORAGE_KEY);
         if (raw) {
-            const parsed = JSON.parse(raw);
-            if (parsed && Array.isArray(parsed.profiles) && parsed.profiles.length > 0) {
-                const profiles: ResumeProfile[] = parsed.profiles.map((p: any) => ({
-                    id: String(p.id || generateId()),
-                    name: typeof p.name === "string" && p.name.trim() ? p.name.trim() : "Untitled Resume",
-                    jsonText: typeof p.jsonText === "string" ? p.jsonText : defaultJSON,
-                    templateName: typeof p.templateName === "string" ? p.templateName : "classic.tex",
-                    styleConfig: normalizeUIStyle(p.styleConfig),
-                    updatedAt: typeof p.updatedAt === "number" ? p.updatedAt : Date.now(),
-                }));
-                const activeId = profiles.some((p) => p.id === parsed.activeId)
-                    ? parsed.activeId
-                    : profiles[0].id;
-                return { activeId, profiles };
-            }
+            const normalized = normalizeProfileState(JSON.parse(raw));
+            if (normalized) return normalized;
         }
     } catch {
         // Fallback to migrating legacy settings or defaults

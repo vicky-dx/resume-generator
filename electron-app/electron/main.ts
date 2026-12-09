@@ -201,3 +201,76 @@ ipcMain.handle("list-templates", async () => {
         return ["classic.tex", "pragmatic.tex"];
     }
 });
+
+// --- Disk-backed Resume Profiles --- //
+
+const getProfilesDir = () => path.join(app.getPath("userData"), "profiles");
+const sanitizeProfileId = (id: string) => id.replace(/[^a-zA-Z0-9_-]/g, "");
+
+ipcMain.handle("profiles:load", async () => {
+    try {
+        const dir = getProfilesDir();
+        if (!fs.existsSync(dir)) return null;
+
+        const files = await fs.promises.readdir(dir);
+        const profileFiles = files.filter((f) => f.endsWith(".json") && f !== "index.json");
+        if (profileFiles.length === 0) return null;
+
+        const profiles = await Promise.all(
+            profileFiles.map(async (file) => {
+                try {
+                    const raw = await fs.promises.readFile(path.join(dir, file), "utf-8");
+                    return JSON.parse(raw);
+                } catch {
+                    return null;
+                }
+            })
+        );
+
+        const validProfiles = profiles.filter(Boolean);
+        if (validProfiles.length === 0) return null;
+
+        let activeId = validProfiles[0].id;
+        const indexPath = path.join(dir, "index.json");
+        if (fs.existsSync(indexPath)) {
+            try {
+                const idx = JSON.parse(await fs.promises.readFile(indexPath, "utf-8"));
+                if (idx?.activeId && validProfiles.some((p) => p.id === idx.activeId)) {
+                    activeId = idx.activeId;
+                }
+            } catch {}
+        }
+
+        return { activeId, profiles: validProfiles };
+    } catch {
+        return null;
+    }
+});
+
+ipcMain.handle("profiles:save-profile", async (_event, profile: { id: string }) => {
+    const safeId = sanitizeProfileId(String(profile?.id || ""));
+    if (!safeId) return { success: false, error: "Invalid profile id" };
+    const dir = getProfilesDir();
+    await fs.promises.mkdir(dir, { recursive: true });
+    await fs.promises.writeFile(path.join(dir, `${safeId}.json`), JSON.stringify(profile, null, 2), "utf-8");
+    return { success: true };
+});
+
+ipcMain.handle("profiles:set-active", async (_event, activeId: string) => {
+    const safeId = sanitizeProfileId(String(activeId || ""));
+    if (!safeId) return { success: false, error: "Invalid profile id" };
+    const dir = getProfilesDir();
+    await fs.promises.mkdir(dir, { recursive: true });
+    await fs.promises.writeFile(path.join(dir, "index.json"), JSON.stringify({ activeId: safeId }), "utf-8");
+    return { success: true };
+});
+
+ipcMain.handle("profiles:delete", async (_event, id: string) => {
+    const safeId = sanitizeProfileId(String(id || ""));
+    if (!safeId) return { success: false };
+    const filePath = path.join(getProfilesDir(), `${safeId}.json`);
+    if (fs.existsSync(filePath)) {
+        await fs.promises.unlink(filePath);
+    }
+    return { success: true };
+});

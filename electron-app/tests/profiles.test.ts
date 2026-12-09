@@ -8,8 +8,10 @@ import {
     duplicateProfile,
     getActiveProfile,
     loadProfileState,
+    normalizeProfileState,
     renameProfile,
     saveProfileState,
+    sortProfilesByRecent,
     switchProfile,
     updateActiveProfile,
 } from "../src/services/ProfileStore.js";
@@ -77,4 +79,32 @@ test("ProfileStore migrates legacy localStorage settings and persists state", ()
     const reloaded = loadProfileState(mockStorage);
     assert.equal(reloaded.profiles.length, 2);
     assert.equal(getActiveProfile(reloaded).name, "Tailored");
+});
+
+test("ProfileStore handles 150+ tailored profiles and sorts by most recently updated", () => {
+    let state = createDefaultProfileState();
+    for (let i = 1; i <= 150; i++) {
+        state = duplicateProfile(state, "default", `Job Application #${i}`);
+    }
+    assert.equal(state.profiles.length, 151);
+
+    // Update profile #10 so its timestamp is newest
+    const targetId = state.profiles[10].id;
+    state = switchProfile(state, targetId);
+    state = updateActiveProfile(state, { jsonText: '{"summary":"Updated"}' });
+    // Ensure deterministic newest timestamp for assertion
+    state = {
+        ...state,
+        profiles: state.profiles.map((p, idx) => ({
+            ...p,
+            updatedAt: p.id === targetId ? 9999999999999 : idx,
+        })),
+    };
+
+    const sorted = sortProfilesByRecent(state.profiles);
+    assert.equal(sorted[0].id, targetId);
+
+    const normalized = normalizeProfileState(state);
+    assert.ok(normalized);
+    assert.equal(normalized.profiles.length, 151);
 });

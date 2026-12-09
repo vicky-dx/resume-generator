@@ -9,6 +9,10 @@ export const electronAPI = {
     checkDependencies: () => ipcRenderer.invoke("check-dependencies"),
     getVersion: () => ipcRenderer.invoke("get-version"),
     listTemplates: () => ipcRenderer.invoke("list-templates"),
+    loadProfiles: () => ipcRenderer.invoke("profiles:load"),
+    saveProfile: (profile: unknown) => ipcRenderer.invoke("profiles:save-profile", profile),
+    setActiveProfile: (activeId: string) => ipcRenderer.invoke("profiles:set-active", activeId),
+    deleteProfile: (id: string) => ipcRenderer.invoke("profiles:delete", id),
 };
 
 export const updateAPI = {
