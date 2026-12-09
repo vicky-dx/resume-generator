@@ -2,6 +2,9 @@
 /* eslint-disable @typescript-eslint/ban-ts-comment */
 import nunjucks from "nunjucks";
 import { LatexEscaper } from "./escaper";
+import { defaultStyleConfig, normalizeStyleConfig, type StyleConfig } from "../constants/defaultStyle";
+
+export { defaultStyleConfig, normalizeStyleConfig, type StyleConfig };
 
 // --- Python String Polyfills for Jinja2 Compatibility in Nunjucks ---
 declare global {
@@ -57,38 +60,6 @@ String.prototype.split = function (separator: string | RegExp, limit?: number) {
     return res;
 };
 // --------------------------------------------------------------------
-
-export interface StyleConfig {
-    font: string;
-    font_size: number;
-    section_color: [number, number, number];
-    margin_tb: number;
-    margin_lr: number;
-    item_spacing: number;
-    section_spacing: number;
-    heading_content_gap: number;
-    entry_spacing: number;
-    bullet_indent: number;
-    bullet: string;
-    use_icons: boolean;
-    extra_protected_terms: string[];
-}
-
-export const defaultStyleConfig: StyleConfig = {
-    font: "Calibri",
-    font_size: 11,
-    section_color: [96, 36, 191],
-    margin_tb: 0.5,
-    margin_lr: 0.6,
-    item_spacing: 2.0,
-    section_spacing: 10,
-    heading_content_gap: 4,
-    entry_spacing: 8,
-    bullet_indent: 1.2,
-    bullet: "•",
-    use_icons: false,
-    extra_protected_terms: [],
-};
 
 /**
  * Configure Nunjucks Environment with LaTeX-safe delimiters
@@ -178,7 +149,8 @@ export function buildLatex(
     style: StyleConfig = defaultStyleConfig,
     escaper: LatexEscaper = new LatexEscaper()
 ): string {
-    const env = buildNunjucksEnv(templateDir, style, escaper);
+    const normalizedStyle = normalizeStyleConfig(style);
+    const env = buildNunjucksEnv(templateDir, normalizedStyle, escaper);
 
     // 1. First, deeply escape all strings to be LaTeX-safe (replaces python's builder.build logic)
     const escapedData = escaper.recursiveEscape(data);
@@ -189,7 +161,7 @@ export function buildLatex(
     // Merge the style variables precisely into the root context payload.
     // This physically guarantees Nunjucks sees `font_size`, `use_icons` etc without relying on global caching.
     const fullContextPayload = {
-        ...style,
+        ...normalizedStyle,
         ...compatibleData
     };
 

@@ -4,6 +4,7 @@ import LayoutSettings from "./LayoutSettings";
 import DetailsSettings from "./DetailsSettings";
 
 interface SettingsPanelProps {
+    templates: string[];
     templateName: string;
     setTemplateName: (t: string) => void;
     styleConfig: any;
@@ -12,6 +13,7 @@ interface SettingsPanelProps {
 }
 
 export default function SettingsPanel({
+    templates,
     templateName,
     setTemplateName,
     styleConfig,
@@ -44,6 +46,7 @@ export default function SettingsPanel({
                 className="absolute top-12 left-4 right-4 z-30 bg-white border border-[#e9eaef] rounded-[24px] p-8 flex flex-col gap-8 shadow-[0_20px_50px_rgba(42,65,182,0.12)] ring-1 ring-[#2a41b6]/5 select-none overflow-y-auto max-h-[80vh] animate-in slide-in-from-top-3 duration-300"
             >
                 <Appearance
+                    templates={templates}
                     templateName={templateName}
                     setTemplateName={setTemplateName}
                     font={styleConfig.font}

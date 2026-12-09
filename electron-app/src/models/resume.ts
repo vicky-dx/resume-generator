@@ -60,7 +60,7 @@ export const ExperienceSchema = z.object({
     company: z.string().min(1, "Company is required").default(""),
     position: z.string().min(1, "Position is required").default(""),
     location: z.string().min(1, "Location is required").default(""),
-    work_type: z.string().min(1, "Work Type is required").default(""),
+    work_type: z.string().default(""),
     duration: z.string().min(1, "Duration is required").default(""),
     achievements: coerceStringArray("\n"),
 });
@@ -83,6 +83,11 @@ export const ProjectSchema = z.object({
 
 export const LibraryProjectSchema = ProjectSchema.extend({
     source: z.string().default(""),
+});
+
+export const LanguageSchema = z.object({
+    name: z.string().min(1, "Language is required").default(""),
+    level: z.string().min(1, "Proficiency level is required").default("Fluent"),
 });
 
 export const AwardSchema = z.object({
@@ -158,6 +163,12 @@ export const ResumeDataSchema = z.object({
             return val;
         }, AwardSchema)
     ).default([]),
+
+    languages: z.array(LanguageSchema).default([]),
+
+    section_order: z.array(z.string()).optional(),
+
+    section_titles: z.record(z.string(), z.string()).optional(),
 });
 
 // Infer TypeScript types from our schemas
@@ -167,6 +178,7 @@ export type Experience = z.infer<typeof ExperienceSchema>;
 export type Education = z.infer<typeof EducationSchema>;
 export type Project = z.infer<typeof ProjectSchema>;
 export type LibraryProject = z.infer<typeof LibraryProjectSchema>;
+export type Language = z.infer<typeof LanguageSchema>;
 export type Award = z.infer<typeof AwardSchema>;
 export type ResumeData = z.infer<typeof ResumeDataSchema>;
 

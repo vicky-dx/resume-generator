@@ -1,11 +1,12 @@
 import { performance } from "node:perf_hooks";
+import crypto from "crypto";
 import fs from "fs";
 import path from "path";
 import os from "os";
 import { z } from "zod";
 import { type CompileOptions, type CompileResult } from "../types/compiler";
-import { buildLatex, defaultStyleConfig } from "../lib/builder";
-import { defaultEscaper } from "../lib/escaper";
+import { buildLatex, normalizeStyleConfig } from "../lib/builder";
+import { LatexEscaper } from "../lib/escaper";
 import { ResumeDataSchema } from "../models/resume";
 import { normalizeResume } from "./ResumeNormalizer";
 import { commandExists, runLatexmk } from "../lib/latexRunner";
@@ -19,7 +20,7 @@ export async function compileResume(
     let tempDir = "";
     let pdfFilePath = "";
     let success = false;
-    const jobId = Date.now().toString();
+    const jobId = `${Date.now()}-${crypto.randomUUID().slice(0, 8)}`;
 
     try {
         // 1. Normalize resume data
@@ -47,13 +48,14 @@ export async function compileResume(
         const validatedData = parseResult.data;
 
         // 3. Build LaTeX code from nunjucks template
-        const finalStyle = { ...defaultStyleConfig, ...(options.styleConfig || {}) };
+        const finalStyle = normalizeStyleConfig(options.styleConfig);
+        const escaper = new LatexEscaper(finalStyle.extra_protected_terms);
         const latexContent = buildLatex(
             validatedData,
             options.templatesDir,
             options.templateName || "classic.tex",
             finalStyle,
-            defaultEscaper
+            escaper
         );
 
         // 4. Create job-specific temporary compilation directory

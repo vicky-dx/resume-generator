@@ -9,8 +9,8 @@ export interface StyleConfig {
     entry_spacing: number;
     bullet_indent: number;
     bullet: string;
-    section_color: number[];
-    extra_protected_terms: string;
+    section_color: [number, number, number];
+    extra_protected_terms: string[];
     use_icons: boolean;
 }
 
@@ -26,6 +26,49 @@ export const defaultStyleConfig: StyleConfig = {
     bullet_indent: 1.2,
     bullet: "$\\bullet$",
     section_color: [96, 36, 191],
-    extra_protected_terms: "",
+    extra_protected_terms: [],
     use_icons: true,
 };
+
+function finiteOr(val: unknown, fallback: number, min?: number): number {
+    const num = typeof val === "number" ? val : Number(val);
+    if (!Number.isFinite(num)) return fallback;
+    return min !== undefined ? Math.max(min, num) : num;
+}
+
+export function normalizeProtectedTerms(terms: unknown): string[] {
+    if (Array.isArray(terms)) {
+        return terms.map((t) => String(t).trim()).filter(Boolean);
+    }
+    if (typeof terms === "string") {
+        return terms.split(",").map((t) => t.trim()).filter(Boolean);
+    }
+    return [];
+}
+
+export function normalizeStyleConfig(input?: Partial<Record<keyof StyleConfig, unknown>> | null): StyleConfig {
+    const raw = input || {};
+    const color = Array.isArray(raw.section_color) && raw.section_color.length === 3
+        ? [
+            finiteOr(raw.section_color[0], defaultStyleConfig.section_color[0], 0),
+            finiteOr(raw.section_color[1], defaultStyleConfig.section_color[1], 0),
+            finiteOr(raw.section_color[2], defaultStyleConfig.section_color[2], 0),
+        ] as [number, number, number]
+        : defaultStyleConfig.section_color;
+
+    return {
+        font: typeof raw.font === "string" && raw.font.trim() ? raw.font.trim() : defaultStyleConfig.font,
+        font_size: finiteOr(raw.font_size, defaultStyleConfig.font_size, 1),
+        margin_tb: finiteOr(raw.margin_tb, defaultStyleConfig.margin_tb, 0),
+        margin_lr: finiteOr(raw.margin_lr, defaultStyleConfig.margin_lr, 0),
+        item_spacing: finiteOr(raw.item_spacing, defaultStyleConfig.item_spacing, 0),
+        section_spacing: finiteOr(raw.section_spacing, defaultStyleConfig.section_spacing, 0),
+        heading_content_gap: finiteOr(raw.heading_content_gap, defaultStyleConfig.heading_content_gap, 1),
+        entry_spacing: finiteOr(raw.entry_spacing, defaultStyleConfig.entry_spacing, 0),
+        bullet_indent: finiteOr(raw.bullet_indent, defaultStyleConfig.bullet_indent, 0),
+        bullet: typeof raw.bullet === "string" && raw.bullet.length > 0 ? raw.bullet : defaultStyleConfig.bullet,
+        section_color: color,
+        extra_protected_terms: normalizeProtectedTerms(raw.extra_protected_terms),
+        use_icons: typeof raw.use_icons === "boolean" ? raw.use_icons : defaultStyleConfig.use_icons,
+    };
+}

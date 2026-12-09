@@ -1,6 +1,7 @@
 import React from "react";
 
 interface AppearanceProps {
+    templates: string[];
     templateName: string;
     setTemplateName: (t: string) => void;
     font: string;
@@ -28,6 +29,7 @@ const hexToRgb = (hex: string) => {
 };
 
 export default function Appearance({
+    templates,
     templateName,
     setTemplateName,
     font,
@@ -49,9 +51,11 @@ export default function Appearance({
                         onChange={(e) => setTemplateName(e.target.value)}
                         className="bg-white border border-[#e9eaef] focus:border-[#5b76fe] focus:ring-1 focus:ring-[#5b76fe] outline-none rounded-[8px] px-[16px] py-[8px] text-[#1c1c1e] text-xs cursor-pointer min-w-[120px]"
                     >
-                        <option value="classic.tex">classic.tex</option>
-                        <option value="experiment.tex">experiment.tex</option>
-                        <option value="german.tex">german.tex</option>
+                        {templates.map((t) => (
+                            <option key={t} value={t}>
+                                {t.replace(/\.tex$/i, "")}
+                            </option>
+                        ))}
                     </select>
                 </label>
 

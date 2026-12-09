@@ -155,6 +155,36 @@ export default function FormEditor({ jsonText, onChange }: FormProps) {
         if (Array.isArray(newData.section_order)) {
             newData.section_order = newData.section_order.filter((s: string) => s !== sectionId);
         }
+        if (newData.section_titles && typeof newData.section_titles === "object") {
+            const nextTitles = { ...newData.section_titles };
+            delete nextTitles[sectionId];
+            if (Object.keys(nextTitles).length === 0) {
+                delete newData.section_titles;
+            } else {
+                newData.section_titles = nextTitles;
+            }
+        }
+        handleChangeWithSync(newData);
+    };
+
+    const renameSectionTitle = (sectionId: string, newTitle: string) => {
+        const newData = { ...data };
+        const trimmed = newTitle.trim();
+        const defaultTitle = defaultPdfHeadings[sectionId];
+        const uiTitle = sectionTitles[sectionId];
+        const nextTitles = { ...(newData.section_titles || {}) };
+
+        if (!trimmed || trimmed === defaultTitle || trimmed === uiTitle) {
+            delete nextTitles[sectionId];
+        } else {
+            nextTitles[sectionId] = trimmed;
+        }
+
+        if (Object.keys(nextTitles).length === 0) {
+            delete newData.section_titles;
+        } else {
+            newData.section_titles = nextTitles;
+        }
         handleChangeWithSync(newData);
     };
 
@@ -190,6 +220,16 @@ export default function FormEditor({ jsonText, onChange }: FormProps) {
         education: "Education",
         projects: "Projects",
         skills: "Skills",
+        languages: "Languages & Proficiency",
+        awards: "Awards & Certificates"
+    };
+
+    const defaultPdfHeadings: Record<string, string> = {
+        summary: "Professional Summary",
+        skills: "Skills",
+        experience: "Work Experience",
+        projects: "Projects",
+        education: "Education",
         languages: "Languages & Proficiency",
         awards: "Awards & Certificates"
     };
@@ -246,6 +286,9 @@ export default function FormEditor({ jsonText, onChange }: FormProps) {
                                 key={sectionId}
                                 id={sectionId}
                                 title={sectionTitles[sectionId]}
+                                pdfTitle={data.section_titles?.[sectionId]}
+                                defaultPdfTitle={defaultPdfHeadings[sectionId]}
+                                onRenameTitle={(newTitle) => renameSectionTitle(sectionId, newTitle)}
                                 theme={sectionThemes[sectionId]}
                                 onDelete={() => deleteSection(sectionId)}
                                 hasError={sectionHasErrors}

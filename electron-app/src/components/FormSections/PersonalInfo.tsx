@@ -24,6 +24,9 @@ export function PersonalInfo({ data, updateField, errors }: PersonalInfoProps) {
                     <Field label="Location" value={data.personal_info?.location || ""} onChange={(v) => updateField(["personal_info", "location"], v)} error={errors?.["personal_info.location"]} />
                     <Field label="GitHub" value={data.personal_info?.github || ""} onChange={(v) => updateField(["personal_info", "github"], v)} error={errors?.["personal_info.github"]} />
                     <Field label="LinkedIn" value={data.personal_info?.linkedin || ""} onChange={(v) => updateField(["personal_info", "linkedin"], v)} error={errors?.["personal_info.linkedin"]} />
+                    <div className="col-span-2">
+                        <Field label="Tagline (Optional)" value={data.personal_info?.tagline || ""} onChange={(v) => updateField(["personal_info", "tagline"], v)} error={errors?.["personal_info.tagline"]} placeholder="e.g. Senior Backend Engineer" />
+                    </div>
                 </div>
             </div>
         </div>

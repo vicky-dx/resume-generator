@@ -9,5 +9,7 @@ export function parseLatexError(rawLog: string): string {
             return lines[i].substring(2);
         }
     }
-    return "Compilation failed. (Check raw logs for details)";
+    // Preserve non-LaTeX errors (e.g. Zod validation errors, missing binary errors)
+    const isLatexLog = rawLog.includes("This is XeTeX") || rawLog.includes("Latexmk:");
+    return isLatexLog ? "Compilation failed. (Check raw logs for details)" : rawLog;
 }

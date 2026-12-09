@@ -27,7 +27,8 @@ class LatexCharEscaper {
 
     escape(text: string): string {
         let result = text;
-        // Protect arrow/dash sequences
+        // Protect arrow/dash sequences and literal backslashes before escaping special chars
+        result = result.replace(/\\/g, "<<<BACKSLASH>>>");
         result = result.replace(/->/g, "<<<ARROW>>>");
         result = result.replace(/---/g, "<<<EMDASH>>>");
         result = result.replace(/--/g, "<<<ENDASH>>>");
@@ -38,6 +39,7 @@ class LatexCharEscaper {
         result = result.replace(pattern, (match) => this.charMap[match]);
 
         // Restore protected sequences
+        result = result.replace(/<<<BACKSLASH>>>/g, "\\textbackslash{}");
         result = result.replace(/<<<ARROW>>>/g, "$\\rightarrow$");
         result = result.replace(/<<<ENDASH>>>/g, "--");
         result = result.replace(/<<<EMDASH>>>/g, "---");
@@ -90,6 +92,8 @@ class TermProtector {
     }
 }
 
+const RAW_URL_KEYS = new Set(["github", "linkedin", "url", "website"]);
+
 export class LatexEscaper {
     private charEscaper: LatexCharEscaper;
     private markupConverter: MarkupConverter;
@@ -132,7 +136,7 @@ export class LatexEscaper {
         if (val && typeof val === "object") {
             const escapedObj: Record<string, any> = {};
             for (const [key, value] of Object.entries(val)) {
-                escapedObj[key] = this.recursiveEscape(value);
+                escapedObj[key] = RAW_URL_KEYS.has(key) ? value : this.recursiveEscape(value);
             }
             return escapedObj;
         }

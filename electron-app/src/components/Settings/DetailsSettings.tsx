@@ -4,7 +4,7 @@ interface DetailsSettingsProps {
     bullet: string;
     bulletIndent: number;
     useIcons: boolean;
-    extraProtectedTerms: string;
+    extraProtectedTerms: string | string[];
     onStyleChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement> | { target: { name: string; value: unknown; type: string } }) => void;
 }
 
@@ -84,7 +84,7 @@ export default function DetailsSettings({
                         type="text"
                         name="extra_protected_terms"
                         placeholder="e.g. React, AWS"
-                        value={extraProtectedTerms}
+                        value={Array.isArray(extraProtectedTerms) ? extraProtectedTerms.join(", ") : extraProtectedTerms}
                         onChange={onStyleChange}
                         className="bg-white border border-[#e9eaef] focus:border-[#5b76fe] focus:ring-1 focus:ring-[#5b76fe] outline-none rounded-[8px] px-[16px] py-[8px] text-[#1c1c1e] text-xs w-full placeholder:text-[#a5a8b5]"
                     />

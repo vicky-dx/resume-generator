@@ -189,3 +189,15 @@ ipcMain.handle("check-dependencies", async () => {
 ipcMain.handle("get-version", () => {
     return app.getVersion();
 });
+
+ipcMain.handle("list-templates", async () => {
+    try {
+        const packagedTemplates = path.join(process.resourcesPath || "", "templates");
+        const devTemplates = path.join(app.getAppPath(), "../templates");
+        const templatesDir = fs.existsSync(packagedTemplates) ? packagedTemplates : devTemplates;
+        const files = await fs.promises.readdir(templatesDir);
+        return files.filter((f) => f.endsWith(".tex")).sort();
+    } catch {
+        return ["classic.tex", "pragmatic.tex"];
+    }
+});

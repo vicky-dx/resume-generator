@@ -11,6 +11,7 @@
 \usepackage{fontspec}
 \usepackage{enumitem}
 \setmainfont{<< font >>}
+\setsansfont{<< font >>}
 <% if use_icons %>
 \usepackage{fontawesome5}
 <% endif %>
@@ -56,18 +57,19 @@
 <% if personal_info %>
 % Header
 {\centering{\huge \textbf{<< personal_info.name >>}}\par}
+<% if personal_info.tagline %>{\centering\textit{<< personal_info.tagline >>}\par}<% endif %>
 \vspace{4pt}
 \begin{tabular*}{\textwidth}{@{} l @{\extracolsep{\fill}} r @{}}
 \begin{tabular}[t]{@{}l@{}}
-<% if personal_info.location %><% if use_icons %>\makebox[1.1em][c]{\textcolor{iconlocation}{\faIcon{map-marker-alt}}}\ <% endif %><< personal_info.location >> \\<% endif %>
-<% if use_icons %>\makebox[1.1em][c]{\textcolor{iconphone}{\faIcon{phone}}}\ <% endif %><< personal_info.phone >> \\
-<% if use_icons %>\makebox[1.1em][c]{\textcolor{iconmail}{\faIcon{envelope}}}\ <% endif %><< personal_info.email >>
+<% if personal_info.location %><% if use_icons %>\makebox[1.1em][c]{\textcolor{iconlocation}{\faIcon{map-marker-alt}}}\ <% endif %><< personal_info.location >><% if personal_info.phone or personal_info.email %> \\<% endif %><% endif %>
+<% if personal_info.phone %><% if use_icons %>\makebox[1.1em][c]{\textcolor{iconphone}{\faIcon{phone}}}\ <% endif %><< personal_info.phone >><% if personal_info.email %> \\<% endif %><% endif %>
+<% if personal_info.email %><% if use_icons %>\makebox[1.1em][c]{\textcolor{iconmail}{\faIcon{envelope}}}\ <% endif %><< personal_info.email >><% endif %>
 \end{tabular}
 &
 \begin{tabular}[t]{@{}l@{}}
 \\
-<% if personal_info.github %>\href{<< personal_info.github >>}{<% if use_icons %>\makebox[1.1em][c]{\textcolor{githubdark}{\faIcon{github}}}\ <% endif %>github.com/<< personal_info.github.rstrip('/').split('/')[-1] >>} \\<% endif %>
-<% if personal_info.linkedin %>\href{<< personal_info.linkedin >>}{<% if use_icons %>\makebox[1.1em][c]{\textcolor{linkedinblue}{\faIcon{linkedin}}}\ <% endif %>linkedin.com/in/<< personal_info.linkedin.rstrip('/').split('/')[-1] >>} \\<% endif %>
+<% if personal_info.github %>\href{<< personal_info.github >>}{<% if use_icons %>\makebox[1.1em][c]{\textcolor{githubdark}{\faIcon{github}}}\ <% endif %>github.com/<< personal_info.github.rstrip('/').split('/')[-1] | escape_latex >>} \\<% endif %>
+<% if personal_info.linkedin %>\href{<< personal_info.linkedin >>}{<% if use_icons %>\makebox[1.1em][c]{\textcolor{linkedinblue}{\faIcon{linkedin}}}\ <% endif %>linkedin.com/in/<< personal_info.linkedin.rstrip('/').split('/')[-1] | escape_latex >>} \\<% endif %>
 \end{tabular}
 \end{tabular*}
 <% endif %>
@@ -78,12 +80,12 @@
 <% for section in order %>
 
 <% if section == "summary" and summary %>
-\section*{PROFESSIONAL SUMMARY}
+\section*{<< (section_titles and section_titles.summary) or "Professional Summary" >>}
 {\raggedright\noindent << summary >>\par}
 <% endif %>
 
-<% if section == "skills" and skills %>
-\section*{TECHNICAL SKILLS}
+<% if section == "skills" and skills and (skills | length) > 0 %>
+\section*{<< (section_titles and section_titles.skills) or "Skills" >>}
 \begin{tabularx}{\textwidth}{@{}l@{\hspace{0.6em}}>{\raggedright\arraybackslash}X@{}}
 <% for skill in skills %>
     \textcolor{sectionblue}{<< bullet >>} \textbf{<< skill.category >>:} & << skill['items'] | join(", ") >><% if not loop.last %> \\[<< item_spacing >>pt]<% endif %>
@@ -91,8 +93,8 @@
 \end{tabularx}
 <% endif %>
 
-<% if section == "experience" and experience %>
-\section*{WORK EXPERIENCE}
+<% if section == "experience" and experience and (experience | length) > 0 %>
+\section*{<< (section_titles and section_titles.experience) or "Work Experience" >>}
 <% for exp in experience %>
 <% if not loop.first %>
 \vspace{<< entry_spacing >>pt}
@@ -102,20 +104,20 @@
 \textit{<< exp.work_type >>} & \textit{<< exp.location >>} & \\
 \end{tabular*}
 
+<% if exp.achievements and (exp.achievements | length) > 0 %>
 \begin{itemize}[leftmargin=<< bullet_indent + 1.2 >>em, label=\textcolor{sectionblue}{<< bullet >>}, itemsep=<< item_spacing >>pt, parsep=0pt, topsep=4pt, partopsep=0pt]
 \raggedright
-<% if exp.achievements %>
 <% for ach in exp.achievements %>
     \item << ach >>
 <% endfor %>
-<% endif %>
 \end{itemize}
+<% endif %>
 
 <% endfor %>
 <% endif %>
 
-<% if section == "projects" and projects %>
-\section*{PROJECT WORK}
+<% if section == "projects" and projects and (projects | length) > 0 %>
+\section*{<< (section_titles and section_titles.projects) or "Projects" >>}
 \begin{itemize}[leftmargin=<< bullet_indent + 1.2 >>em, label=\textcolor{sectionblue}{<< bullet >>}, itemsep=<< item_spacing >>pt, parsep=0pt, topsep=4pt, partopsep=0pt]
 \raggedright
 <% for proj in projects %>
@@ -125,8 +127,8 @@
 \end{itemize}
 <% endif %>
 
-<% if section == "education" and education %>
-\section*{EDUCATION}
+<% if section == "education" and education and (education | length) > 0 %>
+\section*{<< (section_titles and section_titles.education) or "Education" >>}
 \begin{itemize}[leftmargin=<< bullet_indent + 1.2 >>em, label=\textcolor{sectionblue}{<< bullet >>}, itemsep=<< item_spacing >>pt, parsep=0pt, topsep=4pt, partopsep=0pt]
 <% for edu in education %>
     \item \begin{tabular*}{\linewidth}[t]{@{} l @{\extracolsep{\fill}} r @{}}
@@ -141,8 +143,8 @@
 \end{itemize}
 <% endif %>
 
-<% if section == "languages" and languages %>
-\section*{LANGUAGES AND PROFICIENCY}
+<% if section == "languages" and languages and (languages | length) > 0 %>
+\section*{<< (section_titles and section_titles.languages) or "Languages \\& Proficiency" >>}
 \begin{itemize}[leftmargin=<< bullet_indent + 1.2 >>em, label=\textcolor{sectionblue}{<< bullet >>}, itemsep=<< item_spacing >>pt, parsep=0pt, topsep=4pt, partopsep=0pt]
 \raggedright
 <% for lang in languages %>
@@ -151,15 +153,15 @@
 \end{itemize}
 <% endif %>
 
-<% if section == "awards" and awards %>
-\section*{AWARDS AND CERTIFICATES}
+<% if section == "awards" and awards and (awards | length) > 0 %>
+\section*{<< (section_titles and section_titles.awards) or "Awards \\& Certificates" >>}
 \begin{itemize}[leftmargin=<< bullet_indent + 1.2 >>em, label=\textcolor{sectionblue}{<< bullet >>}, itemsep=<< item_spacing >>pt, parsep=0pt, topsep=4pt, partopsep=0pt]
 \raggedright
 <% for award in awards %>
 <% if award.description %>
-    \item \textbf{<< award.title >>:} << award.description >>
+    \item \textbf{<< award.title >>}<% if award.issuer %> (\textit{<< award.issuer >>})<% endif %>: << award.description >>
 <% else %>
-    \item << award.title >>
+    \item \textbf{<< award.title >>}<% if award.issuer %> (\textit{<< award.issuer >>})<% endif %>
 <% endif %>
 <% endfor %>
 \end{itemize}

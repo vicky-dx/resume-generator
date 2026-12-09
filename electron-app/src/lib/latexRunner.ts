@@ -28,6 +28,12 @@ export function runLatexmk(
     ];
 
     return new Promise<void>((resolve, reject) => {
+        if (signal?.aborted) {
+            const abortErr = new Error("Compilation Cancelled");
+            abortErr.name = "AbortError";
+            return reject(abortErr);
+        }
+
         const proc = spawn("latexmk", args, { stdio: ["ignore", "pipe", "pipe"] as any });
         let timedOut = false;
 
@@ -42,6 +48,7 @@ export function runLatexmk(
 
         if (signal) {
             signal.addEventListener("abort", () => {
+                clearTimeout(killTimer);
                 try {
                     proc.kill();
                 } catch (e) {}

@@ -121,7 +121,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
             const normalized = normalizeResume(resumeData);
             const parseResult = ResumeDataSchema.safeParse(normalized);
             if (!parseResult.success) {
-                const formattedErrors = parseResult.error.errors
+                const formattedErrors = parseResult.error.issues
                     .map((err) => `- Path: "${err.path.join(".")}" -> ${err.message}`)
                     .join("\n");
                 return {

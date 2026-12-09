@@ -1,22 +1,51 @@
 import { useState, useEffect } from "react";
-import { defaultStyleConfig, type StyleConfig } from "../constants/defaultStyle";
+import { defaultStyleConfig, normalizeStyleConfig, type StyleConfig } from "../constants/defaultStyle";
+import { ElectronService } from "../services/ElectronService";
+
+export type UIStyleConfig = Omit<StyleConfig, "extra_protected_terms"> & {
+    extra_protected_terms: string;
+};
+
+const defaultUIStyleConfig: UIStyleConfig = {
+    ...defaultStyleConfig,
+    extra_protected_terms: defaultStyleConfig.extra_protected_terms.join(", "),
+};
 
 export function useStyle() {
+    const [templates, setTemplates] = useState<string[]>(["classic.tex", "pragmatic.tex"]);
     const [templateName, setTemplateName] = useState(() => {
-        const saved = localStorage.getItem("resume_template_name");
-        return saved || "classic.tex";
+        return localStorage.getItem("resume_template_name") || "classic.tex";
     });
 
-    const [styleConfig, setStyleConfig] = useState<StyleConfig>(() => {
+    useEffect(() => {
+        if (!window.electronAPI?.listTemplates) return;
+        ElectronService.listTemplates()
+            .then((list) => {
+                if (Array.isArray(list) && list.length > 0) {
+                    setTemplates(list);
+                    setTemplateName((curr) => (list.includes(curr) ? curr : list[0]));
+                }
+            })
+            .catch(() => {});
+    }, []);
+
+    const [styleConfig, setStyleConfig] = useState<UIStyleConfig>(() => {
         const saved = localStorage.getItem("resume_style_config");
         if (saved) {
             try {
-                return { ...defaultStyleConfig, ...JSON.parse(saved) };
-            } catch (e) {
+                const parsed = JSON.parse(saved);
+                const normalized = normalizeStyleConfig(parsed);
+                return {
+                    ...normalized,
+                    extra_protected_terms: typeof parsed?.extra_protected_terms === "string"
+                        ? parsed.extra_protected_terms
+                        : normalized.extra_protected_terms.join(", "),
+                };
+            } catch {
                 // Fallback on JSON parse error
             }
         }
-        return defaultStyleConfig;
+        return defaultUIStyleConfig;
     });
 
     useEffect(() => {
@@ -29,12 +58,16 @@ export function useStyle() {
 
     const handleStyleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement> | { target: { name: string; value: unknown; type: string } }) => {
         const target = e.target;
-        const name = target.name;
+        const name = target.name as keyof UIStyleConfig;
         const type = target.type;
 
-        let value: string | boolean | number = target.value as string | boolean | number;
-        if (type === "checkbox") value = (target as HTMLInputElement).checked;
-        if (type === "number" || type === "range") value = parseFloat(value as string);
+        let value: unknown = target.value;
+        if (type === "checkbox") {
+            value = (target as HTMLInputElement).checked;
+        } else if (type === "number" || type === "range") {
+            const parsed = parseFloat(String(value));
+            value = Number.isFinite(parsed) ? parsed : defaultUIStyleConfig[name];
+        }
 
         setStyleConfig((prev) => ({
             ...prev,
@@ -50,6 +83,7 @@ export function useStyle() {
     };
 
     return {
+        templates,
         templateName,
         setTemplateName,
         styleConfig,

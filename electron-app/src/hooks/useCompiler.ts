@@ -3,6 +3,7 @@ import { useCompileStatus } from "./useCompileStatus";
 import { ElectronService } from "../services/ElectronService";
 import { normalizeResume } from "../services/ResumeNormalizer";
 import { parseLatexError } from "../lib/latexErrorParser";
+import { normalizeStyleConfig } from "../constants/defaultStyle";
 
 export function useCompiler() {
     const [pdfUrl, setPdfUrl] = useState<string | null>(null);
@@ -15,15 +16,7 @@ export function useCompiler() {
 
         try {
             const data = normalizeResume(jsonText);
-
-            // Pre-process style terms
-            const finalStyleConfig = {
-                ...styleConfig,
-                heading_content_gap: Math.max(1, styleConfig.heading_content_gap || 1),
-                extra_protected_terms: styleConfig.extra_protected_terms
-                    ? styleConfig.extra_protected_terms.split(",").map((t: string) => t.trim()).filter(Boolean)
-                    : []
-            };
+            const finalStyleConfig = normalizeStyleConfig(styleConfig);
 
             const result = await ElectronService.generatePdf(data, templateName, finalStyleConfig);
 
@@ -33,12 +26,12 @@ export function useCompiler() {
                 setLastPdfUrl(newUrl);
                 setStatus("done");
                 return { success: true };
-            } else if (result.canceled) {
+            } else if (result.canceled || result.kind === "cancelled") {
                 console.log("Previous compilation canceled smoothly.");
                 return { success: false, canceled: true };
             } else {
                 const error = result.error || "";
-                setErrorMsg(parseLatexError(error));
+                setErrorMsg(result.parsedError || parseLatexError(error));
                 setStatus("error");
                 return { success: false, error };
             }

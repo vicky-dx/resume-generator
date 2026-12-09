@@ -25,5 +25,9 @@ export const ElectronService = {
     checkDependencies: async () => {
         const api = getElectronAPI();
         return await api.checkDependencies();
+    },
+    listTemplates: async (): Promise<string[]> => {
+        const api = getElectronAPI();
+        return await api.listTemplates();
     }
 };

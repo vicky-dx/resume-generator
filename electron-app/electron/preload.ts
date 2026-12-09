@@ -8,6 +8,7 @@ export const electronAPI = {
     savePdf: (pdfUrl: string) => ipcRenderer.invoke("save-pdf", pdfUrl),
     checkDependencies: () => ipcRenderer.invoke("check-dependencies"),
     getVersion: () => ipcRenderer.invoke("get-version"),
+    listTemplates: () => ipcRenderer.invoke("list-templates"),
 };
 
 export const updateAPI = {

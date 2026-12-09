@@ -31,7 +31,9 @@ export default function App() {
     const [releaseNotesInfo, setReleaseNotesInfo] = useState<{ version: string; notes: string } | null>(null);
 
     useEffect(() => {
-        updater.initialize();
+        if (process.env.NODE_ENV !== "development") {
+            updater.initialize();
+        }
     }, []);
 
     useEffect(() => {
@@ -105,6 +107,7 @@ export default function App() {
 
                 {showSettings && (
                     <SettingsPanel
+                        templates={style.templates}
                         templateName={style.templateName}
                         setTemplateName={style.setTemplateName}
                         styleConfig={style.styleConfig}
