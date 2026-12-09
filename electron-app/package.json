@@ -61,8 +61,9 @@
     "productName": "Resume Generator",
     "publish": {
       "provider": "github",
-      "owner": "Nikesh Chavhan",
-      "repo": "resume-generator"
+      "owner": "vicky-dx",
+      "repo": "resume-generator",
+      "releaseType": "release"
     },
     "asar": true,
     "npmRebuild": false,
